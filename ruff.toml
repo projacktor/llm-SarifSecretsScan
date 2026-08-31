@@ -1,0 +1,18 @@
+line-length = 79
+target-version = "py311"
+
+[lint]
+select = [
+    "E",    # pycodestyle errors (PEP 8)
+    "W",    # pycodestyle warnings (PEP 8)
+    "F",    # pyflakes
+    "S",    # flake8-bandit (security)
+    "C901", # mccabe cyclomatic complexity
+]
+ignore = []
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"] # assert допустим в тестах
+
+[lint.mccabe]
+max-complexity = 20
