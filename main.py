@@ -93,7 +93,12 @@ def parse_verdict(raw: str) -> tuple[str, str]:
     return verdict, explanation
 
 
-def ask_model(client: OpenAI, model: str, snippet: str, filepath: str) -> tuple[str, str]:
+def ask_model(
+    client: OpenAI,
+    model: str,
+    snippet: str,
+    filepath: str
+    ) -> tuple[str, str]:
     prompt = PROMPT_TEMPLATE.format(
         word_limit=MAX_EXPLANATION_WORDS,
         snippet=snippet,
@@ -130,16 +135,19 @@ def write_report(
     rows: list[tuple[str, int, str, str, str]], report_path: str
 ) -> None:
     lines = [
-        "| uri:line | verdict | code snippet | explanation |",
-        "| --- | --- | --- | --- |",
+        "| number | uri:line | verdict | code snippet | explanation |",
+        "| --- | --- | --- | --- | --- |",
     ]
+    cnt = 1
     for uri, code_line, verdict, snippet, explanation in rows:
         lines.append(
+            f"| {cnt} "
             f"| {uri}:{code_line} "
             f"| {verdict} "
             f"| {md_cell(snippet)} "
             f"| {md_cell(explanation)} |"
         )
+        cnt += 1
     Path(report_path).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
