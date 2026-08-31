@@ -11,3 +11,6 @@ wheels/
 
 # Linter caches
 .ruff_cache/
+
+# script producing
+*secrets_report.md
