@@ -20,31 +20,8 @@ DEFAULT_SARIF = (
 MAX_EXPLANATION_WORDS = 50
 REQUEST_TIMEOUT = 120
 
-PROMPT_TEMPLATE = """\
-You are a security expert. A scanner flagged the code \
-snippet below. Decide whether it contains a REAL secret \
-(it's not necessarily that word SECRET means real secret, not just its name) \
-(password, token, API key, private key) or is a false positive \
-(e.g. a variable name, a placeholder or documentation). \
-Pay attention to the context of the code and its content. \
-For example - \
-SUPER_CONNECT_TOKEN_SECRET_URL="/api/v1/authentication/super-connection-token/secret/" \
-is not a secret, since it is just naming. While the \
-SUPER_CONNECT_TOKEN="403573a46239187605f785df9712c7ee" is the secret. \
-If the variable in a code used to contain/store any type of secret, it is not a secret. \
-Pay attention to the filepath. Some constractions as: \
-PASSWORD : 'PASSWORD' - are not actual secrets, since it's just
-src/app/rest/types/Field.js DB fields description file.
-The goal it to find an actual secret used in a code. \
-Reply with JSON only, no extra text:
-{{"is_secret": true or false, "explanation": "at most {word_limit} words"}}
-
-Filepath:
-{filepath}
-
-Code snippet:
-{snippet}
-"""
+with open(os.path.dirname(__file__) / Path("PROMTP_TEMPLATE.md"), "r") as file:
+    PROMPT_TEMPLATE = str(file.read())
 
 
 def parse_args() -> argparse.Namespace:
@@ -111,7 +88,7 @@ def parse_verdict(raw: str) -> tuple[str, str]:
         data = json.loads(raw)
     except json.JSONDecodeError:
         return "unknown", "model replied without valid JSON"
-    verdict = "secret" if data.get("is_secret") else "not secret"
+    verdict = "SECRET" if data.get("is_secret") else "not secret"
     explanation = limit_words(str(data.get("explanation", "")))
     return verdict, explanation
 
